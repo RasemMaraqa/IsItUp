@@ -1,6 +1,7 @@
 import requests
 import time
 from datetime import datetime, timezone
+from crud import get_websites, save_check
 
 
 def check_website(url: str):
@@ -30,14 +31,6 @@ def check_website(url: str):
         }
 
 
-websites = [
-    "https://reddit.com",
-    "https://youtube.com",
-    "https://github.com",
-    "https://nonexistent.invalid"
-]
-
-
 def check_websites(websites: list):
     """check multiple websites"""
     results = []
@@ -49,20 +42,27 @@ def check_websites(websites: list):
     return results
 
 
-def start_monitoring(websites: list, interval: int = 60):
+def start_monitoring(interval: int = 60):
     """automate checking websites"""
     while True:
-        results = check_websites(websites)
+        # results = check_websites(websites)
 
-        for result in results:
+        # for result in results:
+        #     print(result)
+
+        # time.sleep(interval)
+        websites = get_websites()
+
+        for website in websites:
+            result = check_website(website.url)
+            save_check(website.id, result)
             print(result)
-
         time.sleep(interval)
 
 
 """the solution for the issue with keyboard interrupting"""
 if __name__ == "__main__":
     try:
-        start_monitoring(websites, 15)
+        start_monitoring(15)
     except KeyboardInterrupt:
         print("\nMonitoring stopped.")

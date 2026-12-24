@@ -39,3 +39,31 @@ def save_check(website_id: int, result: dict):
 
     finally:
         db.close()
+
+
+def get_websites():
+    db = SessionLocal()
+
+    try:
+        websites = db.query(Website).all()
+
+        return websites
+    finally:
+        db.close()
+
+
+def get_check_history(website_id: int, limit: int = 15):
+    db = SessionLocal()
+
+    try:
+        checks = (
+            db.query(Check).filter(Check.website_id == website_id)
+            .order_by(Check.checked_at.desc())
+            .limit(limit)
+            .all()
+        )
+
+        return checks
+
+    finally:
+        db.close()

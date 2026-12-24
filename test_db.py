@@ -10,4 +10,4 @@ result = check_website("https://github.com")
 
 save_check(website_id, result)
 
-print("Result Saved Successfully")
+print("Result Saved")
