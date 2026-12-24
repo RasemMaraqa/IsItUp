@@ -61,7 +61,8 @@ def start_monitoring(websites: list, interval: int = 60):
 
 
 """the solution for the issue with keyboard interrupting"""
-try:
-    start_monitoring(websites, 15)
-except KeyboardInterrupt:
-    print("Monitoring stopped.")
+if __name__ == "__main__":
+    try:
+        start_monitoring(websites, 15)
+    except KeyboardInterrupt:
+        print("\nMonitoring stopped.")
