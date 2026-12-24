@@ -63,6 +63,6 @@ def start_monitoring(interval: int = 60):
 """the solution for the issue with keyboard interrupting"""
 if __name__ == "__main__":
     try:
-        start_monitoring(15)
+        start_monitoring(60)
     except KeyboardInterrupt:
         print("\nMonitoring stopped.")
