@@ -1,4 +1,5 @@
 import requests
+import time
 
 
 """a function to check any website i need , instead of one website"""
@@ -14,7 +15,7 @@ def check_website(url: str):
             "url": url,
             "status_code": response.status_code,
             "response_time": response.elapsed.total_seconds() * 1000,
-            "Is successful": is_successful,
+            "is_successful": is_successful,
             "error": None
         }
 
@@ -46,7 +47,14 @@ def check_websites(websites: list):
     return results
 
 
-results = check_websites(websites)
+def start_monitoring(websites: list, interval: int = 60):
+    while True:
+        results = check_websites(websites)
 
-for result in results:
-    print(result)
+        for result in results:
+            print(result)
+
+        time.sleep(interval)
+
+
+start_monitoring(websites, 15)
