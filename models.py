@@ -3,7 +3,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey
 from database import Base
 
 
-class Wesbite(Base):
+class Website(Base):
     __tablename__ = "websites"
 
     id = Column(Integer, primary_key=True)
