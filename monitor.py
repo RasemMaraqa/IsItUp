@@ -1,12 +1,5 @@
 import requests
 
-# response = requests.get("https://www.reddit.com")
-
-# print(response)
-# print(type(response))
-# print(response.status_code)
-
-# print(response.elapsed)
 
 """a function to check any website i need , instead of one website"""
 
@@ -35,5 +28,25 @@ def check_website(url: str):
                 }
 
 
-result = check_website("https://nonexistent.invalid")
-print(result)
+websites = [
+    "https://reddit.com",
+    "https://youtube.com",
+    "https://github.com",
+    "https://nonexistent.invalid"
+]
+
+
+def check_websites(websites: list):
+    results = []
+
+    for url in websites:
+        result = check_website(url)
+        results.append(result)
+
+    return results
+
+
+results = check_websites(websites)
+
+for result in results:
+    print(result)
