@@ -1,11 +1,10 @@
 import requests
 import time
-
-
-"""a function to check any website i need , instead of one website"""
+from datetime import datetime, timezone
 
 
 def check_website(url: str):
+    """a function to check a website"""
     try:
         response = requests.get(url, timeout=5)
 
@@ -16,7 +15,8 @@ def check_website(url: str):
             "status_code": response.status_code,
             "response_time": response.elapsed.total_seconds() * 1000,
             "is_successful": is_successful,
-            "error": None
+            "error": None,
+            "checked_at": datetime.now(timezone.utc)
         }
 
     except requests.exceptions.RequestException as e:
@@ -25,8 +25,9 @@ def check_website(url: str):
             "status_code": None,
             "response_time": None,
             "Is successful": False,
-            "error": str(e)
-                }
+            "error": str(e),
+            "checked_at": datetime.now(timezone.utc)
+        }
 
 
 websites = [
@@ -38,6 +39,7 @@ websites = [
 
 
 def check_websites(websites: list):
+    """check multiple websites"""
     results = []
 
     for url in websites:
@@ -48,6 +50,7 @@ def check_websites(websites: list):
 
 
 def start_monitoring(websites: list, interval: int = 60):
+    """automate checking websites"""
     while True:
         results = check_websites(websites)
 
@@ -57,4 +60,8 @@ def start_monitoring(websites: list, interval: int = 60):
         time.sleep(interval)
 
 
-start_monitoring(websites, 15)
+"""the solution for the issue with keyboard interrupting"""
+try:
+    start_monitoring(websites, 15)
+except KeyboardInterrupt:
+    print("Monitoring stopped.")
