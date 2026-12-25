@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from sqlalchemy.exc import IntegrityError
-
+from fastapi.responses import FileResponse
+from pathlib import Path
 from schemas import WebsiteCreate
 from crud import (
     add_website,
@@ -77,3 +78,10 @@ def website_stats(website_id: int):
             detail="Website not found"
         )
     return get_website_status(website_id)
+
+
+@app.get("/dashboard")
+def dashboard():
+    return FileResponse(
+        Path(__file__).resolve().parent / "dashboard.html"
+    )

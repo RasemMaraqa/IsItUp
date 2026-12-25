@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IsItUp Dashboard</title>
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+
+        .website {
+            background: #1e293b;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        .history {
+            display: flex;
+            gap: 4px;
+        }
+
+        .check {
+            flex: 1;
+            height: 25px;
+            border-radius: 3px;
+        }
+
+        .up {
+            background: #22c55e;
+        }
+
+        .down {
+            background: #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>IsItUp Dashboard</h1>
+    <p>Website availability and performance</p>
+
+    <div id="websites"></div>
+
+    <script>
+        async function loadDashboard() {
+            const response = await fetch("/websites");
+            const websites = await response.json();
+
+            const container = document.getElementById("websites");
+            container.replaceChildren();
+
+            for (const website of websites) {
+
+                const statsResponse = await fetch(
+                    `/websites/${website.id}/stats`
+                );
+
+                const stats = await statsResponse.json();
+
+                const historyResponse = await fetch(
+                    `/websites/${website.id}/history?limit=30`
+                );
+
+                const history = await historyResponse.json();
+
+                const card = document.createElement("div");
+                card.className = "website";
+
+                const name = document.createElement("h2");
+                name.textContent = website.name;
+
+                const uptime = document.createElement("p");
+
+                uptime.textContent = stats.uptime === null
+                    ? "Uptime: No data"
+                    : `Uptime: ${stats.uptime.toFixed(2)}%`;
+
+                const latency = document.createElement("p");
+
+                latency.textContent =
+                    stats.average_response_time === null
+                    ? "Response time: No data"
+                    : `Response time: ${stats.average_response_time.toFixed(2)} ms`;
+
+                const bars = document.createElement("div");
+                bars.className = "history";
+
+                for (const check of history.reverse()) {
+                    const bar = document.createElement("div");
+
+                    bar.className = check.is_successful
+                        ? "check up"
+                        : "check down";
+
+                    bar.title = check.checked_at;
+
+                    bars.appendChild(bar);
+                }
+
+                card.append(name, uptime, latency, bars);
+                container.appendChild(card);
+            }
+        }
+
+        async function refreshDashboard() {
+            try {
+                await loadDashboard();
+            } catch (error) {
+                console.error(error);
+            } finally {
+                setTimeout(refreshDashboard, 15000);
+            }
+        }
+
+        refreshDashboard();
+    </script>
+
+</body>
+</html>

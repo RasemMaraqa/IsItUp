@@ -1,7 +1,13 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+import os 
 
-DATABASE_URL = "sqlite:///./isitup.db"
+
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    "sqlite:///./isitup.db"
+)
 
 engine = create_engine(DATABASE_URL)
 

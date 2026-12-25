@@ -7,10 +7,7 @@ def add_website(name: str, url: str):
     db = SessionLocal()
 
     try:
-        website = Website(
-            name=name,
-            url=url
-        )
+        website = Website(name=name, url=url)
 
         db.add(website)
         db.commit()
@@ -32,7 +29,7 @@ def save_check(website_id: int, result: dict):
             response_time=result["response_time"],
             is_successful=result["is_successful"],
             error=result["error"],
-            checked_at=result["checked_at"]
+            checked_at=result["checked_at"],
         )
 
         db.add(check)
@@ -58,7 +55,8 @@ def get_check_history(website_id: int, limit: int = 15):
 
     try:
         checks = (
-            db.query(Check).filter(Check.website_id == website_id)
+            db.query(Check)
+            .filter(Check.website_id == website_id)
             .order_by(Check.checked_at.desc())
             .limit(limit)
             .all()
@@ -73,25 +71,21 @@ def get_check_history(website_id: int, limit: int = 15):
 def get_website_status(website_id: int):
     db = SessionLocal()
     try:
-        checks = db.query(Check).filter(
-            Check.website_id == website_id
-        )
+        checks = db.query(Check).filter(Check.website_id == website_id)
 
         total = checks.count()
 
-        success = checks.filter(
-            Check.is_successful == True
-            ).count()
+        success = checks.filter(Check.is_successful.is_(True)).count()
 
         failed = total - success
 
-        average_response_time = db.query(
-            func.avg(Check.response_time)
-        ).filter(
-            Check.website_id == website_id
-        ).scalar()
+        average_response_time = (
+            db.query(func.avg(Check.response_time))
+            .filter(Check.website_id == website_id)
+            .scalar()
+        )
 
-        uptime = (success/total) * 100 if total > 0 else None
+        uptime = (success / total) * 100 if total > 0 else None
 
         return {
             "website_id": website_id,
@@ -99,7 +93,7 @@ def get_website_status(website_id: int):
             "successful_checks": success,
             "failed_checks": failed,
             "uptime": uptime,
-            "average_response_time": average_response_time
+            "average_response_time": average_response_time,
         }
 
     finally:
@@ -109,9 +103,7 @@ def get_website_status(website_id: int):
 def get_website(website_id: int):
     db = SessionLocal()
     try:
-        return db.query(Website).filter(
-            Website.id == website_id
-        ).first()
+        return db.query(Website).filter(Website.id == website_id).first()
 
     finally:
         db.close()
